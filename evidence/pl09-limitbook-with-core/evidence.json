@@ -1,0 +1,47 @@
+{
+  "schema": "solana-evidence/v1",
+  "project": "crust",
+  "source_commit": "8504f03c9fceba94c1f2bf6dcb0d2b74b3236329",
+  "question": "Over every successful Core Op 23 call with deployed LimitBook, prove LimitBookWithCore maker bounds (active/young market, fill qty <= order remaining, limit/slippage price bounds, maker cost <= limit diff + fee, aggregate fill within remaining, and <= 1 smallest unit slack on cut sides). Taker limit privacy (MatcherBlindToTakerLimit) is explicitly out of scope.",
+  "evidence": [
+    {
+      "kind": "lean_theorem",
+      "status": "local_checked",
+      "network": "none",
+      "scope": "Unconditional proofs of MakerOrderAndMarketBounds, MakerCostBoundedByFee, AggregateFillWithinOrderRemaining, and CutSidePositionSlackAtMostOne on percolator-lean@8504f03c (leanprover/lean4:v4.36.0); 2697/2697 jobs with --wfail, 67981 declarations on [Quot.sound, Classical.choice, propext], 0 of 503 Audit sentences unproved, 0 of 0 parameterized Audit sentences unproved.",
+      "command": "lake build --wfail Percolator && lake env lean -DwarningAsError=true scripts/AxiomAudit.lean",
+      "artifacts": [
+        {
+          "path": "evidence/pl09-limitbook-with-core/LimitBookWithCore.lean",
+          "sha256": "765ee125852c42d7954abcdae19b36d103d37523dbaef83d5ff1393c66be4dd4"
+        },
+        {
+          "path": "evidence/pl09-limitbook-with-core/LimitBookIsSafe.lean",
+          "sha256": "7b4f3b999f5268da15d28ea6f8c0afc1c31fdcd975d0a9c64362c78270c74e86"
+        },
+        {
+          "path": "evidence/pl09-limitbook-with-core/pl09-limitbook-with-core.patch",
+          "sha256": "59fbf40919fb9ce8d3db3b2e0b1be67ca3ab6e3c48fce357885a3eb891231ee6"
+        },
+        {
+          "path": "evidence/pl09-limitbook-with-core/check_pl09.py",
+          "sha256": "c5dcf206ce9c3a15edd71abef00593a2d1d089293d156d2a466e7e902e47cb97"
+        }
+      ]
+    },
+    {
+      "kind": "local_replay",
+      "status": "not_run",
+      "network": "none",
+      "scope": "LiteSVM/Agave runtime replay not run (out of scope for proof-only bounty PL-09).",
+      "artifacts": []
+    }
+  ],
+  "limitations": [
+    "Taker limit privacy (MatcherBlindToTakerLimit) is explicitly NOT covered and waits on upstream aeyakovenko/percolator-lean#463.",
+    "Relies on Core's TradeOp23 call contract (TradeWithMatcherDone.done_call) and Deployed rather than authenticating Sysvar1nstructions (lean-svm#197).",
+    "Proof-only against pinned source 8504f03c; no LiteSVM/Agave runtime replay, live market, wallet, signing, or deployment was performed.",
+    "Limit-less STOP, TAKE, TRAILING, and TWAP orders are bounded relative to markPrice, not an external same-slot feed price."
+  ],
+  "authorization": false
+}
